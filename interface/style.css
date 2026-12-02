@@ -69,3 +69,20 @@ button{width:100%;padding:14px;border:none;border-radius:8px;font-size:16px;curs
 /* RODAPÉ - faixa cinza escura no final, centralizada */
 .rodape{margin:25px -20px -20px -20px;background:#222;color:#ddd;text-align:center;padding:15px 10px;font-size:13px;line-height:1.6}
 .rodape p{margin:2px 0}
+/* BOTÕES EDITAR E EXCLUIR - VISÍVEIS */
+#lista .card button {
+  background: #2e7d32 !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  border-radius: 8px !important;
+  font-weight: bold !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  margin-right: 8px !important;
+  opacity: 1 !important;
+}
+
+#lista .card button:last-child {
+  background: #d32f2f !important;
+}
