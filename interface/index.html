@@ -1,122 +1,125 @@
-<!DOCTYPE html> <!-- Diz pro navegador que é um documento HTML5 -->
-<html lang="pt-br"> <!-- Idioma da página: português -->
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
-<meta charset="UTF-8"> <!-- Aceita acentos: ç, ã, é -->
-<title>Funilaria do José</title> <!-- Nome que aparece na aba do navegador -->
-<!-- Liga o arquivo de estilo (CSS). Sem isso a página fica sem cor -->
-<link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funilaria José</title>
+<script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-gray-100 min-h-screen">
 
-<!-- TELA 1: LISTA DE SERVIÇOS (é a primeira que aparece) -->
-<div class="container" id="tela-lista">
-  <!-- CAPA: foto do topo + nome da funilaria -->
-  <div class="capa">
-    <!-- Imagem da internet. w=800 é a largura, q=80 é a qualidade -->
-    <img src="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&q=80" alt="Pintura de carro">
-    <div class="capa-texto">
-      <h1>🚗 FUNILARIA DO JOSÉ</h1>
-      <p>Pintura • Funilaria • Polimento • Martelinho de Ouro</p>
+<!-- TELA LISTA -->
+<div id="tela-lista" class="max-w-4xl mx-auto p-4">
+  <h1 class="text-2xl font-bold text-center mb-4">Funilaria José</h1>
+  <div class="flex gap-2 mb-4">
+    <input id="busca" oninput="renderizar()" placeholder="Buscar por nome, placa ou carro..." class="flex-1 border p-2 rounded">
+    <select id="filtro-status" onchange="renderizar()" class="border p-2 rounded">
+      <option value="">Todos</option>
+      <option value="Aguardando">Aguardando</option>
+      <option value="Em andamento">Em andamento</option>
+      <option value="Concluído">Concluído</option>
+    </select>
+    <button onclick="mostrarTela('cadastro'); editandoId=null; document.getElementById('form-cadastro').reset(); document.getElementById('titulo-cadastro').textContent='Cadastro de serviço'; document.getElementById('preview-foto').classList.add('hidden'); fotoTemp='';" class="bg-blue-600 text-white px-4 py-2 rounded">+ Novo</button>
+  </div>
+  <div id="lista" class="space-y-3"></div>
+  <p id="vazio" class="text-center text-gray-500 mt-10 hidden">Nenhum orçamento ainda.</p>
+</div>
+
+<!-- TELA CADASTRO -->
+<div id="tela-cadastro" class="max-w-xl mx-auto p-4 hidden">
+  <h2 id="titulo-cadastro" class="text-xl font-bold mb-4">Cadastro de serviço</h2>
+  <div id="erro" class="hidden bg-red-100 text-red-700 p-3 rounded mb-3"></div>
+  <form id="form-cadastro" class="space-y-3 bg-white p-4 rounded shadow" onsubmit="return false;">
+    <input id="nome" placeholder="Nome do cliente" class="w-full border p-2 rounded">
+    <input id="telefone" placeholder="WhatsApp (47) 99999-9999" maxlength="15" class="w-full border p-2 rounded">
+    <input id="carro" placeholder="Carro - Ex: Gol 2015" class="w-full border p-2 rounded">
+    <input id="placa" placeholder="Placa ABC-1234" class="w-full border p-2 rounded uppercase">
+    <input id="data" placeholder="Data de entrega - DD/MM/AAAA" maxlength="10" inputmode="numeric" class="w-full border p-2 rounded">
+
+    <label class="block text-sm font-bold">Foto do carro</label>
+    <input id="foto" type="file" accept="image/*" class="w-full border p-2 rounded">
+    <img id="preview-foto" class="hidden w-full rounded max-h-56 object-cover">
+
+    <select id="servico" onchange="atualizarDetalhes()" class="w-full border p-2 rounded">
+      <option value="">Serviço...</option>
+      <option value="Pintura">Pintura</option>
+      <option value="Funilaria">Funilaria</option>
+      <option value="Polimento">Polimento</option>
+      <option value="Martelinho de ouro">Martelinho de ouro</option>
+    </select>
+
+    <select id="detalhe" class="w-full border p-2 rounded"><option value="">Escolha...</option></select>
+    <p id="info-preco" class="hidden text-green-700 font-bold"></p>
+
+    <select id="status" class="w-full border p-2 rounded">
+      <option value="Aguardando">Aguardando</option>
+      <option value="Em andamento">Em andamento</option>
+      <option value="Concluído">Concluído</option>
+    </select>
+
+    <select id="forma" onchange="mostrarParcelas()" class="w-full border p-2 rounded">
+      <option value="Pix">Pix</option>
+      <option value="Dinheiro">Dinheiro</option>
+      <option value="Débito">Débito</option>
+      <option value="Crédito à vista">Crédito à vista</option>
+      <option value="Crédito parcelado">Crédito parcelado</option>
+    </select>
+
+    <div id="div-parcelas" class="hidden">
+      <select id="parcelas" class="w-full border p-2 rounded">
+        <option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="10">10x</option><option value="12">12x</option>
+      </select>
     </div>
-  </div>
 
-  <!-- RESUMO: 3 caixinhas com os totais, atualizadas pelo JS -->
-  <div class="resumo">
-    <div class="box-resumo"><span id="total-dia">R$ 0</span><small>Total Faturado</small></div>
-    <div class="box-resumo"><span id="total-servicos">0</span><small>Serviços</small></div>
-    <div class="box-resumo"><span id="total-prontos">0</span><small>Prontos</small></div>
-  </div>
-
-  <!-- Botão que chama a função mostrarTela('cadastro') do JS -->
-  <button class="btn-cadastrar" onclick="mostrarTela('cadastro')">+ Cadastrar Serviço</button>
-
-  <h2>Serviços cadastrados</h2>
-  <!-- BUSCA: quando digita, chama renderizar() e filtra a lista -->
-  <input type="text" id="busca" placeholder="🔍 Buscar por nome, carro ou placa..." oninput="renderizar()">
-  <!-- FILTRO: filtra por status, também chama renderizar() -->
-  <select id="filtro-status" onchange="renderizar()">
-    <option value="Todos">Todos os status</option>
-    <option value="Aguardando">⏳ Aguardando</option>
-    <option value="Em andamento">🔧 Em andamento</option>
-    <option value="Pronto">✅ Pronto</option>
-  </select>
-
-  <!-- Aqui o JS vai desenhar os cards. Começa vazio -->
-  <div id="lista"></div>
-
-  <!-- RODAPÉ - dá cara de empresa de verdade -->
-  <footer class="rodape">
-    <p>🚗 Funilaria do José - Rio Negrinho / SC</p>
-    <p>📞 (47) 99999-9999 | 📍 Atendimento de segunda a sexta</p>
-  </footer>
+    <div class="flex gap-2">
+      <button type="button" onclick="mostrarTela('lista')" class="flex-1 bg-gray-300 py-2 rounded">Voltar</button>
+      <button type="button" onclick="salvar()" class="flex-1 bg-green-600 text-white py-2 rounded">Salvar</button>
+    </div>
+  </form>
 </div>
 
-<!-- TELA 2: CADASTRO - começa escondida com a classe 'hidden' -->
-<div class="container hidden" id="tela-cadastro">
-  <div class="topo-cadastro">
-    <img src="https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80" alt="Carro na funilaria">
-    <!-- Esse título muda: "Cadastro" ou "Editar" -->
-    <h1 id="titulo-cadastro">Cadastro de serviço</h1>
-  </div>
+<script>
+// SÓ BARRA SE ESTIVER VAZIO - SEM FRESURA DE FORMATO
+function validarFormulario(){
+  const erro = document.getElementById('erro');
+  erro.classList.add('hidden'); erro.textContent = '';
+  function falhar(msg){ erro.textContent = '❌ ' + msg; erro.classList.remove('hidden'); window.scrollTo({top:0, behavior:'smooth'}); return false; }
+  if(!document.getElementById('nome').value.trim()) return falhar('Preenche o nome!');
+  if(!document.getElementById('telefone').value.trim()) return falhar('Preenche o WhatsApp!');
+  if(!document.getElementById('carro').value.trim()) return falhar('Preenche o carro!');
+  if(!document.getElementById('placa').value.trim()) return falhar('Preenche a placa!');
+  if(!document.getElementById('data').value) return falhar('Escolha a data!');
+  if(!document.getElementById('servico').value) return falhar('Escolha o serviço!');
+  if(!document.getElementById('detalhe').value) return falhar('Escolha o detalhe do serviço!');
+  return true;
+}
 
-  <!-- Cada input tem um id. O JS usa esse id pra pegar o valor digitado -->
-  <label>Nome do cliente:</label><input type="text" id="nome" placeholder="Ex: João Silva">
-  <label>WhatsApp:</label><input type="text" id="telefone" placeholder="Ex: 47999999999 (só números)">
-  <label>Modelo do carro:</label><input type="text" id="carro" placeholder="Ex: Gol 2018">
-  <label>Placa do carro:</label><input type="text" id="placa" placeholder="Ex: ABC-1234">
-  <!-- CORREÇÃO DA DATA: usamos type="text" e não type="date" -->
-  <!-- Porque no celular o type="date" só deixava digitar 1 número por vez -->
-  <!-- A máscara no JS coloca as / sozinha -->
-  <label>Data de entrega:</label><input type="text" id="data" placeholder="Ex: 25/11/2026" maxlength="10" inputmode="numeric">
-  <label>Foto do carro / amassado:</label><input type="file" id="foto" accept="image/*">
-  <!-- Preview da foto: começa escondida, aparece quando escolhe a foto -->
-  <img id="preview-foto" class="preview hidden">
+// MÁSCARA - só formata, não barra nada
+document.getElementById('telefone').addEventListener('input', function(e){
+  let v = e.target.value.replace(/\D/g,'').slice(0,11);
+  if(v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+  else if(v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+  else if(v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+  else if(v.length > 0) v = v.replace(/^(\d{0,2})/, '($1');
+  e.target.value = v;
+});
 
-  <label>Serviço:</label>
-  <!-- Quando muda o serviço, chama atualizarDetalhes() pra carregar os detalhes -->
-  <select id="servico" onchange="atualizarDetalhes()">
-    <option value="">Escolha...</option>
-    <option value="Pintura">🎨 Pintura</option>
-    <option value="Funilaria">🔨 Funilaria</option>
-    <option value="Polimento">✨ Polimento</option>
-    <option value="Martelinho de ouro">🔧 Martelinho de ouro</option>
-  </select>
-  <!-- Detalhe começa vazio, o JS preenche conforme o serviço -->
-  <label>Detalhe:</label><select id="detalhe"><option value="">Escolha o serviço primeiro</option></select>
-  <!-- Mostra o preço. Começa escondido -->
-  <div id="info-preco" class="preco hidden"></div>
+document.getElementById('placa').addEventListener('input', function(e){
+  let v = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8);
+  e.target.value = v;
+});
 
-  <label>Status:</label>
-  <select id="status">
-    <option value="Aguardando">⏳ Aguardando</option>
-    <option value="Em andamento">🔧 Em andamento</option>
-    <option value="Pronto">✅ Pronto</option>
-  </select>
-
-  <label>Forma de pagamento:</label>
-  <!-- Quando muda, chama mostrarParcelas() pra mostrar ou esconder as parcelas -->
-  <select id="forma" onchange="mostrarParcelas()">
-    <option value="Cartão de débito">Débito</option>
-    <option value="Crédito à vista">Crédito à vista</option>
-    <option value="Crédito parcelado">Crédito parcelado</option>
-    <option value="Pix">Pix</option>
-  </select>
-  <!-- Parcelas: só aparece se escolher "Crédito parcelado" -->
-  <div id="div-parcelas" class="hidden">
-    <label>Parcelas:</label>
-    <select id="parcelas"><option value="2">2x Sem juros</option><option value="3">3x Sem juros</option><option value="4">4x Sem juros</option><option value="5">5x Sem juros</option><option value="6">6x Sem juros</option></select>
-  </div>
-  <!-- Salvar chama salvar() e Voltar chama mostrarTela('lista') -->
-  <button class="btn-salvar" onclick="salvar()">Salvar Orçamento</button>
-  <button class="btn-voltar" onclick="mostrarTela('lista')">← Voltar</button>
-
-  <!-- Rodapé também na tela de cadastro pra manter o padrão -->
-  <footer class="rodape">
-    <p>🚗 Funilaria do José - Rio Negrinho / SC</p>
-  </footer>
-</div>
-
-<!-- Liga o JavaScript. SEMPRE no final do body, pra ele enxergar os botões -->
-<script type="module" src="script.js"></script>
+document.getElementById('foto').addEventListener('change', function(e){
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    fotoTemp = ev.target.result;
+    const p = document.getElementById('preview-foto');
+    p.src = fotoTemp; p.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+<script type="module" src="./script.js"></script>
 </body>
 </html>
